@@ -21,6 +21,11 @@ THEME = {
     "light": dict(ink="#1f2328", soft="#59636e", line="#d1d9e0", panel="#fafbfc", accent="#0969da", empty="#e9edf1", heat=["#e9edf1", "#c5e0ff", "#9accff", "#4f9ff0", "#1a6fd0", "#0a3f86"]),
 }
 
+# GitHub rewrites "dark and narrow" rules in a README when an account has a fixed theme, and then shows the
+# phone picture on wide screens. So there is one phone picture, and it picks its own colours
+AUTO = {k: [f"var(--h{i})" for i in range(6)] if k == "heat" else f"var(--{k})" for k in THEME["dark"]}
+AUTO_CSS = [":root{" + "".join(f"--h{i}:{c};" for i, c in enumerate(T["heat"])) + "".join(f"--{k}:{v};" for k, v in T.items() if k != "heat") + "}" for T in (THEME["light"], THEME["dark"])]
+
 
 # ---------------------------------------------------------------- data
 def ask(q):
@@ -85,6 +90,8 @@ def cell(x, y, p, color, extra="", h=None, w=None):
 
 
 def svg(w, h, body, title, css="", defs=""):
+    if "var(--" in body + css + defs:
+        css = AUTO_CSS[0] + "@media(prefers-color-scheme:dark){" + AUTO_CSS[1] + "}" + css
     css += "@media(prefers-reduced-motion:reduce){*{animation:none!important}}"
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{n(w)}" height="{n(h)}" viewBox="0 0 {n(w)} {n(h)}" role="img"><title>{title}</title>'
             f"<style>{css}</style><defs>{defs}</defs>{body}</svg>\n")
@@ -100,8 +107,8 @@ def rule(T, x1, y1, x2, y2):
 
 # ---------------------------------------------------------------- header: tracked objects on a calibrated ground plane
 def hero(T, phone):
-    W, H = (390, 330) if phone else (846, 236)
-    cx, hy, f, k = (215, 168, 120, 175) if phone else (590, 34, 170, 220)
+    W, H = (390, 250) if phone else (846, 184)
+    cx, hy, f, k = (215, 122, 120, 142) if phone else (590, 18, 170, 182)
     P = lambda X, Z: (cx + f * X / Z, hy + k / Z)
     b = panel(T, 0, 0, W, H)
     lines = "".join("M{} {}L{} {}".format(*map(n, P(X, 14) + P(X, .8))) for X in range(-16, 17))
@@ -133,9 +140,9 @@ def hero(T, phone):
     defs = fade + f'<mask id="m"><rect width="{W}" height="{H}" fill="url(#f)"/></mask><clipPath id="c"><rect x="1" y="1" width="{W - 2}" height="{H - 2}" rx="9.5"/></clipPath>'
     b += f'<g clip-path="url(#c)"><g mask="url(#m)">{g}</g></g>'
     if phone:
-        b += text(24, 62, "Haris Majeed Raja", 37, T["ink"], "b") + text(25, 97, "Computer Vision and AI Engineer", 19, T["ink"]) + text(25, 124, "Lahore, Pakistan", 16, T["soft"])
+        b += text(22, 50, "Haris Majeed Raja", 31, T["ink"], "b") + text(23, 78, "Computer Vision and AI Engineer", 17, T["ink"]) + text(23, 101, "Lahore, Pakistan", 15, T["soft"])
     else:
-        b += text(34, 112, "Haris Majeed Raja", 46, T["ink"], "b") + text(36, 150, "Computer Vision and AI Engineer", 21, T["ink"]) + text(36, 180, "Lahore, Pakistan", 16, T["soft"])
+        b += text(28, 86, "Haris Majeed Raja", 36, T["ink"], "b") + text(29, 115, "Computer Vision and AI Engineer", 18, T["ink"]) + text(29, 139, "Lahore, Pakistan", 15, T["soft"])
     return svg(W, H, b, "Haris Majeed Raja, Computer Vision and AI Engineer, Lahore, Pakistan", css, defs)
 
 
@@ -373,13 +380,13 @@ def main():
     if a[:1] == ["--save"]:
         json.dump(D, open(a[1], "w", encoding="utf8"))
     os.makedirs(OUT, exist_ok=True)
-    for t, T in THEME.items():
-        pics = {k + end: button(T, bool(end), l, k == "portfolio") for end in ("", "-phone") for k, l in (("portfolio", "Portfolio"), ("resume", "Résumé"), ("linkedin", "LinkedIn"), ("email", "Email"))}
-        for ph, end in ((False, ""), (True, "-phone")):
-            pics.update({"header" + end: hero(T, ph), "activity" + end: activity(T, ph, D), "snake" + end: snake(T, ph, D), "career" + end: career(T, ph), "stack" + end: stack(T, ph)})
-            pics.update({k + end: card(T, ph, k) for k in PROJECTS})
+    for name, T in {**THEME, "phone": AUTO}.items():
+        ph = name == "phone"
+        pics = {k: button(T, ph, l, k == "portfolio") for k, l in (("portfolio", "Portfolio"), ("resume", "Résumé"), ("linkedin", "LinkedIn"), ("email", "Email"))}
+        pics.update({"header": hero(T, ph), "activity": activity(T, ph, D), "snake": snake(T, ph, D), "career": career(T, ph), "stack": stack(T, ph)})
+        pics.update({k: card(T, ph, k) for k in PROJECTS})
         for k, v in pics.items():
-            open(os.path.join(OUT, f"{k}-{t}.svg"), "w", encoding="utf8", newline="\n").write(v)
+            open(os.path.join(OUT, f"{k}-{name}.svg"), "w", encoding="utf8", newline="\n").write(v)
 
 
 if __name__ == "__main__":
