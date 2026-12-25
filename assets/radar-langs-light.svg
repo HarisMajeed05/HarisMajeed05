@@ -7,20 +7,20 @@
 <line x1="310.0" y1="310.0" x2="310.0" y2="180.0" stroke="#57606a" stroke-opacity="0.18" stroke-width="1"/>
 <text x="310.0" y="140.0" text-anchor="middle" font-size="12.5" fill="#1F2328" dominant-baseline="middle">Python (40%)</text>
 <line x1="310.0" y1="310.0" x2="422.6" y2="245.0" stroke="#57606a" stroke-opacity="0.18" stroke-width="1"/>
-<text x="457.2" y="225.0" text-anchor="start" font-size="12.5" fill="#1F2328" dominant-baseline="middle">JavaScript (18%)</text>
+<text x="457.2" y="225.0" text-anchor="start" font-size="12.5" fill="#1F2328" dominant-baseline="middle">JavaScript (17%)</text>
 <line x1="310.0" y1="310.0" x2="422.6" y2="375.0" stroke="#57606a" stroke-opacity="0.18" stroke-width="1"/>
-<text x="457.2" y="395.0" text-anchor="start" font-size="12.5" fill="#1F2328" dominant-baseline="middle">C++ (15%)</text>
+<text x="457.2" y="395.0" text-anchor="start" font-size="12.5" fill="#1F2328" dominant-baseline="middle">C++ (14%)</text>
 <line x1="310.0" y1="310.0" x2="310.0" y2="440.0" stroke="#57606a" stroke-opacity="0.18" stroke-width="1"/>
-<text x="310.0" y="480.0" text-anchor="middle" font-size="12.5" fill="#1F2328" dominant-baseline="middle">TypeScript (11%)</text>
+<text x="310.0" y="480.0" text-anchor="middle" font-size="12.5" fill="#1F2328" dominant-baseline="middle">TypeScript (14%)</text>
 <line x1="310.0" y1="310.0" x2="197.4" y2="375.0" stroke="#57606a" stroke-opacity="0.18" stroke-width="1"/>
 <text x="162.8" y="395.0" text-anchor="end" font-size="12.5" fill="#1F2328" dominant-baseline="middle">Kotlin (10%)</text>
 <line x1="310.0" y1="310.0" x2="197.4" y2="245.0" stroke="#57606a" stroke-opacity="0.18" stroke-width="1"/>
 <text x="162.8" y="225.0" text-anchor="end" font-size="12.5" fill="#1F2328" dominant-baseline="middle">Yacc (1%)</text>
-<polygon points="310.0,258.0 330.3,298.3 326.9,319.8 310.0,324.3 298.7,316.5 308.9,309.4" fill="#0969da" fill-opacity="0.35" stroke="#0969da" stroke-width="2"/>
+<polygon points="310.0,258.0 329.1,298.9 325.8,319.1 310.0,328.2 298.7,316.5 308.9,309.4" fill="#0969da" fill-opacity="0.35" stroke="#0969da" stroke-width="2"/>
 <circle cx="310.0" cy="258.0" r="3.5" fill="#0969da"/>
-<circle cx="330.3" cy="298.3" r="3.5" fill="#0969da"/>
-<circle cx="326.9" cy="319.8" r="3.5" fill="#0969da"/>
-<circle cx="310.0" cy="324.3" r="3.5" fill="#0969da"/>
+<circle cx="329.1" cy="298.9" r="3.5" fill="#0969da"/>
+<circle cx="325.8" cy="319.1" r="3.5" fill="#0969da"/>
+<circle cx="310.0" cy="328.2" r="3.5" fill="#0969da"/>
 <circle cx="298.7" cy="316.5" r="3.5" fill="#0969da"/>
 <circle cx="308.9" cy="309.4" r="3.5" fill="#0969da"/>
 </svg>
