@@ -6,11 +6,12 @@
 
 Letter shapes: Mona Sans (SIL OFL 1.1). Tool icons: Simple Icons (CC0). Both live in readme_kit.json.
 """
-import json, math, os, sys, urllib.request
+import json, math, os, sys, time, urllib.request
 from collections import Counter, deque
 from datetime import datetime
 
 USER = "HarisMajeed05"
+BOT = "41898282+github-actions[bot]@users.noreply.github.com"  # my workflows commit as this one
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "..", "assets", "readme")
 KIT = json.load(open(os.path.join(HERE, "readme_kit.json"), encoding="utf8"))
@@ -31,7 +32,14 @@ AUTO_CSS = [":root{" + "".join(f"--h{i}:{c};" for i, c in enumerate(T["heat"])) 
 def ask(q):
     r = urllib.request.Request("https://api.github.com/graphql", json.dumps({"query": q}).encode(),
                                {"Authorization": "bearer " + os.environ["GITHUB_TOKEN"], "User-Agent": "readme-art"})
-    d = json.load(urllib.request.urlopen(r, timeout=60))
+    for wait in (2, 8, 0):  # GitHub is slow now and then, so try three times
+        try:
+            d = json.load(urllib.request.urlopen(r, timeout=30))
+            break
+        except OSError:
+            if not wait:
+                raise
+            time.sleep(wait)
     if d.get("errors"):
         raise SystemExit(d["errors"])
     return d["data"]
@@ -43,10 +51,10 @@ def fetch():
             ' repositories(first:100,ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC,orderBy:{field:CREATED_AT,direction:ASC}){nodes{name createdAt stargazerCount primaryLanguage{name}}}}}' % (USER, USER, USER))
     u, commits = d["user"], 0
     repos, cal = u["repositories"]["nodes"], u["contributionsCollection"]["contributionCalendar"]
-    for at in range(0, len(repos), 25):
-        got = ask("{" + "".join('r%d:repository(owner:"%s",name:"%s"){defaultBranchRef{target{...on Commit{history(author:{id:"%s"}){totalCount}}}}}'
-                                % (i, USER, r["name"], u["id"]) for i, r in enumerate(repos[at:at + 25])) + "}")
-        commits += sum(v["defaultBranchRef"]["target"]["history"]["totalCount"] for v in got.values() if v["defaultBranchRef"])
+    for at in range(0, len(repos), 8):
+        got = ask("{" + "".join('r%d:repository(owner:"%s",name:"%s"){defaultBranchRef{target{...on Commit{me:history(author:{id:"%s"}){totalCount} bot:history(author:{emails:["%s"]}){totalCount}}}}}'
+                                % (i, USER, r["name"], u["id"], BOT) for i, r in enumerate(repos[at:at + 8])) + "}")
+        commits += sum(v["defaultBranchRef"]["target"][k]["totalCount"] for v in got.values() if v["defaultBranchRef"] for k in ("me", "bot"))
     return dict(weeks=cal["weeks"], total=cal["totalContributions"], prs=d["pr"]["issueCount"], issues=d["is"]["issueCount"], commits=commits,
                 stars=sum(r["stargazerCount"] for r in repos), repos=[[r["createdAt"][:10], (r["primaryLanguage"] or {}).get("name", "Other")] for r in repos])
 
@@ -213,7 +221,7 @@ def activity(T, phone, D):
         b += text(ox, y, l, 14.5, T["ink"]) + f'<rect x="{n(ox + nw)}" y="{n(y - 9)}" width="{n(max(4, full * v / max(v for _, v in langs)))}" height="8" rx="2" fill="{T["accent"]}"/>' + text(ox + rw, y, str(v), 14.5, T["soft"], anchor="end")
     fy = oy + 38 + 5 * 30 + 8 if phone else 246
     b += rule(T, pad, fy, W - pad, fy)
-    facts = [(D["total"], "contributions"), (D["commits"], "public commits"), (len(D["repos"]), "public repositories"), (days, "active days")]
+    facts = [(D["total"], "contributions"), (D["commits"], "commits incl. bots"), (len(D["repos"]), "public repositories"), (days, "active days")]
     cw, H = (W - 2 * pad) / (2 if phone else 4), fy + (116 if phone else 66)
     for i, (v, k) in enumerate(facts):
         x, y = pad + (i % 2 if phone else i) * cw, fy + 39 + (i // 2 * 42 if phone else 0)
